@@ -1,0 +1,6 @@
+# Copy this file to android/key.properties and fill in your own values.
+# key.properties is in .gitignore: never commit it or share it.
+storePassword=YOUR_PASSWORD_HERE
+keyPassword=YOUR_PASSWORD_HERE
+keyAlias=upload
+storeFile=C:/Users/YOUR_NAME/keys/upload-keystore.jks

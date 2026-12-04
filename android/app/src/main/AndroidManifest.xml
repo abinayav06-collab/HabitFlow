@@ -1,4 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Internet: Firebase login needs it (debug builds add it on their
+         own, the release build only gets it from here). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
     <!-- Habit reminders (flutter_local_notifications) -->
     <!-- Show notifications (Android 13+ asks the user). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
