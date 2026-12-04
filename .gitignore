@@ -49,5 +49,3 @@ app.*.map.json
 android/app/google-services.json
 **/google-services*.json
 
-# Local Claude Code settings
-.claude/
