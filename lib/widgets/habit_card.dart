@@ -31,16 +31,18 @@ class HabitCard extends StatelessWidget {
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeOut,
       decoration: BoxDecoration(
-        color: completed ? AppTheme.successLight : AppTheme.card,
+        color: completed
+            ? AppTheme.doneCardOf(context)
+            : AppTheme.cardOf(context),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: completed
               ? AppTheme.success.withValues(alpha: 0.35)
-              : AppTheme.cardBorder,
+              : AppTheme.borderOf(context),
         ),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: AppTheme.shadow,
+            color: AppTheme.shadowOf(context),
             blurRadius: 18,
             offset: Offset(0, 8),
           ),
@@ -79,12 +81,12 @@ class HabitCard extends StatelessWidget {
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
                           color: completed
-                              ? AppTheme.textMuted
-                              : AppTheme.textDark,
+                              ? AppTheme.mutedOf(context)
+                              : AppTheme.textOf(context),
                           decoration: completed
                               ? TextDecoration.lineThrough
                               : TextDecoration.none,
-                          decorationColor: AppTheme.textMuted,
+                          decorationColor: AppTheme.mutedOf(context),
                           decorationThickness: 2,
                         ),
                         child: Text(
@@ -96,17 +98,17 @@ class HabitCard extends StatelessWidget {
                       const SizedBox(height: 6),
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.access_time_rounded,
                             size: 15,
-                            color: AppTheme.textMuted,
+                            color: AppTheme.mutedOf(context),
                           ),
                           const SizedBox(width: 4),
                           Text(
                             habit.reminderTime,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13,
-                              color: AppTheme.textMuted,
+                              color: AppTheme.mutedOf(context),
                             ),
                           ),
                           // This habit's streak, e.g. "🔥 3".

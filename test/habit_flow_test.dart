@@ -7,6 +7,7 @@ import 'package:intern/services/auth_service.dart';
 import 'package:provider/provider.dart';
 
 import 'helpers/fake_auth.dart';
+import 'helpers/test_settings.dart';
 
 /// The Add Habit illustration floats forever, so pumpAndSettle would never
 /// finish. Pump a fixed amount of time instead.
@@ -27,9 +28,11 @@ void main() {
     addTearDown(tester.view.reset);
 
     try {
+      final settings = await testSettings();
       await tester.pumpWidget(
         MultiProvider(
           providers: [
+            ChangeNotifierProvider.value(value: settings),
             Provider<AuthService>.value(
               value: FakeAuthService(uid: 'local_user'),
             ),
@@ -37,7 +40,7 @@ void main() {
               create: (_) => HabitProvider(userId: 'local_user')..loadHabits(),
             ),
           ],
-          child: const MyApp(),
+          child: const MyApp(showSplash: false),
         ),
       );
       await settle(tester);

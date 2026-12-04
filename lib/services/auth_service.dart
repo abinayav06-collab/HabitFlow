@@ -22,6 +22,18 @@ class AuthService {
   /// The logged-in user, or null when nobody is logged in.
   User? get currentUser => _auth.currentUser;
 
+  /// Name for the Settings profile: the display name, or the email when
+  /// no name was saved. Empty when nobody is logged in.
+  String get profileName {
+    final user = currentUser;
+    if (user == null) return '';
+    final name = user.displayName?.trim() ?? '';
+    return name.isNotEmpty ? name : (user.email ?? '');
+  }
+
+  /// Email of the logged-in user ('' when logged out).
+  String get profileEmail => currentUser?.email ?? '';
+
   /// Fires with the user on login (and on app start if still logged in),
   /// and with null on logout.
   Stream<User?> authStateChanges() => _auth.authStateChanges();

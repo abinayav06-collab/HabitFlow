@@ -15,9 +15,11 @@ class HabitProvider extends ChangeNotifier {
     DatabaseHelper? db,
     NotificationService? notifications,
     String? userId,
+    bool remindersEnabled = true,
   }) : _db = db ?? DatabaseHelper.instance,
        _notifications = notifications ?? NotificationService.instance,
-       _userId = userId;
+       _userId = userId,
+       _remindersEnabled = remindersEnabled;
 
   final DatabaseHelper _db;
   final NotificationService _notifications; // daily reminders
@@ -25,6 +27,20 @@ class HabitProvider extends ChangeNotifier {
   /// Firebase uid of the logged-in user, or null when nobody is logged in.
   String? _userId;
   String? get userId => _userId;
+
+  /// False when "Daily reminders" is switched off in Settings.
+  bool _remindersEnabled;
+
+  /// Turns all reminders off (cancels them) or on (schedules them again
+  /// for this user's habits). Called by the Settings switch.
+  Future<void> setRemindersEnabled(bool on) async {
+    _remindersEnabled = on;
+    if (on) {
+      await syncReminders();
+    } else {
+      await _notifications.cancelAllReminders();
+    }
+  }
 
   List<Habit> _habits = [];
 
@@ -219,6 +235,7 @@ class HabitProvider extends ChangeNotifier {
   /// Schedules the reminder of every habit of this user again.
   /// Called after login (and so also on app start when still logged in).
   Future<void> syncReminders() async {
+    if (!_remindersEnabled) return; // switched off in Settings
     final uid = _userId;
     for (final habit in List.of(_habits)) {
       if (uid != _userId) return; // logged out meanwhile: stop
@@ -228,6 +245,7 @@ class HabitProvider extends ChangeNotifier {
 
   /// Asks for exact alarms (only if needed), then schedules the reminder.
   Future<void> _scheduleReminder(Habit habit) async {
+    if (!_remindersEnabled) return; // switched off in Settings
     await _notifications.requestExactAlarmPermission();
     await _notifications.scheduleDailyReminder(habit);
   }

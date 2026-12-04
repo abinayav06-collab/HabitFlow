@@ -85,7 +85,7 @@ class FormCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardOf(context),
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(

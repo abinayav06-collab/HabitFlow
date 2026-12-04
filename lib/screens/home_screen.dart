@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../models/habit.dart';
 import '../providers/habit_provider.dart';
-import '../services/auth_service.dart';
 import '../services/notification_service.dart'; // TEMP DEBUG
 import '../utils/app_theme.dart';
 import '../widgets/habit_card.dart';
@@ -92,39 +91,6 @@ class HomeScreen extends StatelessWidget {
     return _confirmDelete(context);
   }
 
-  /// Asks first, then logs out. The AuthGate in main.dart then shows Login,
-  /// and HabitProvider clears the habits and cancels the reminders.
-  Future<void> _logout(BuildContext context) async {
-    final auth = context.read<AuthService>();
-    final messenger = ScaffoldMessenger.of(context);
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Log out?'),
-        content: const Text(
-          'Your habits stay saved on this phone. Log in again to see them.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red.shade700),
-            child: const Text('Log out'),
-          ),
-        ],
-      ),
-    );
-    if (sure != true) return; // Cancel, or tapped outside the dialog
-    try {
-      await auth.signOut();
-    } on AuthException catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(e.message)));
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<HabitProvider>();
@@ -140,12 +106,7 @@ class HomeScreen extends StatelessWidget {
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            SliverToBoxAdapter(
-              child: _Header(
-                streak: provider.streak,
-                onLogout: () => _logout(context),
-              ),
-            ),
+            SliverToBoxAdapter(child: _Header(streak: provider.streak)),
             if (provider.isLoading && habits.isEmpty)
               const SliverFillRemaining(
                 hasScrollBody: false,
@@ -216,9 +177,8 @@ class HomeScreen extends StatelessWidget {
 // ---------------- Header ----------------
 
 class _Header extends StatelessWidget {
-  const _Header({required this.streak, required this.onLogout});
+  const _Header({required this.streak});
   final int streak;
-  final VoidCallback onLogout;
 
   static const _weekdays = [
     'Monday',
@@ -280,7 +240,7 @@ class _Header extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Top row: streak badge on the left, buttons on the right.
+                    // Top row: streak badge (log out is in the Settings tab).
                     Row(
                       children: [
                         // Shrinks a little on narrow phones instead of
@@ -306,16 +266,6 @@ class _Header extends StatelessWidget {
                                 .instance
                                 .showTestNotification,
                           ),
-                        // TEMPORARY logout button (Phase 5B moves it to
-                        // Settings).
-                        IconButton(
-                          tooltip: 'Log out',
-                          icon: const Icon(
-                            Icons.logout_rounded,
-                            color: Colors.white,
-                          ),
-                          onPressed: onLogout,
-                        ),
                       ],
                     ),
                     const SizedBox(height: 14),
@@ -413,15 +363,15 @@ class _Summary extends StatelessWidget {
               Expanded(
                 child: Text.rich(
                   TextSpan(
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
-                      color: AppTheme.textMuted,
+                      color: AppTheme.mutedOf(context),
                     ),
                     children: [
                       TextSpan(
                         text: '$completed of $total',
-                        style: const TextStyle(
-                          color: AppTheme.textDark,
+                        style: TextStyle(
+                          color: AppTheme.textOf(context),
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -450,7 +400,7 @@ class _Summary extends StatelessWidget {
               builder: (context, value, _) => LinearProgressIndicator(
                 value: value,
                 minHeight: 8,
-                backgroundColor: AppTheme.cardBorder,
+                backgroundColor: AppTheme.borderOf(context),
                 color: allDone ? AppTheme.success : AppTheme.primary,
               ),
             ),
@@ -530,13 +480,13 @@ class _EmptyState extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          const Text(
+          Text(
             'No habits yet. Tap + to add your first habit.',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 16,
               height: 1.4,
-              color: AppTheme.textMuted,
+              color: AppTheme.mutedOf(context),
               fontWeight: FontWeight.w500,
             ),
           ),

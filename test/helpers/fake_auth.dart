@@ -64,6 +64,16 @@ class FakeAuthService implements AuthService {
     resetEmails.add(email);
   }
 
+  /// Shown in the Settings profile card.
+  String name = '';
+
+  @override
+  String get profileName =>
+      _uid == null ? '' : (name.isNotEmpty ? name : profileEmail);
+
+  @override
+  String get profileEmail => _uid == null ? '' : _uid!.replaceFirst('uid-', '');
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

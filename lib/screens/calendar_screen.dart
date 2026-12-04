@@ -4,6 +4,7 @@ import 'package:table_calendar/table_calendar.dart';
 
 import '../models/habit.dart';
 import '../providers/habit_provider.dart';
+import '../providers/settings_provider.dart';
 import '../utils/app_theme.dart';
 import '../utils/habit_icons.dart';
 import '../utils/streak_calculator.dart'; // toDateKey
@@ -38,10 +39,10 @@ DayStatus dayStatusFor(
   return DayStatus.none;
 }
 
-Color? _statusColor(DayStatus s) => switch (s) {
+Color? _statusColor(BuildContext context, DayStatus s) => switch (s) {
   DayStatus.complete => AppTheme.dayComplete,
   DayStatus.partial => AppTheme.dayPartial,
-  DayStatus.none => AppTheme.dayMissed,
+  DayStatus.none => AppTheme.dayMissedOf(context),
   DayStatus.untracked => null,
 };
 
@@ -115,17 +116,21 @@ class _CalendarScreenState extends State<CalendarScreen> {
       final status = kind == _CellKind.outside || kind == _CellKind.disabled
           ? DayStatus.untracked
           : dayStatusFor(provider, counts, day);
-      return _DayCell(day: day, kind: kind, dotColor: _statusColor(status));
+      return _DayCell(
+        day: day,
+        kind: kind,
+        dotColor: _statusColor(context, status),
+      );
     }
 
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
       decoration: BoxDecoration(
-        color: AppTheme.card,
+        color: AppTheme.cardOf(context),
         borderRadius: BorderRadius.circular(28),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: AppTheme.shadow,
+            color: AppTheme.shadowOf(context),
             blurRadius: 24,
             offset: Offset(0, 10),
           ),
@@ -139,7 +144,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
             lastDay: _today,
             focusedDay: _focusedDay,
             currentDay: _today,
-            startingDayOfWeek: StartingDayOfWeek.sunday,
+            // Monday or Sunday, from the Settings tab.
+            startingDayOfWeek:
+                context.watch<SettingsProvider>().weekStartsOnMonday
+                ? StartingDayOfWeek.monday
+                : StartingDayOfWeek.sunday,
             availableGestures: AvailableGestures.horizontalSwipe,
             availableCalendarFormats: const {CalendarFormat.month: 'Month'},
             rowHeight: 58,
@@ -158,10 +167,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
               formatButtonVisible: false,
               titleCentered: true,
               headerPadding: const EdgeInsets.symmetric(vertical: 12),
-              titleTextStyle: const TextStyle(
+              titleTextStyle: TextStyle(
                 fontSize: 19,
                 fontWeight: FontWeight.w800,
-                color: AppTheme.textDark,
+                color: AppTheme.textOf(context),
               ),
               leftChevronPadding: EdgeInsets.zero,
               rightChevronPadding: EdgeInsets.zero,
@@ -189,7 +198,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       fontWeight: FontWeight.w600,
                       color: day.weekday == DateTime.sunday
                           ? AppTheme.secondary
-                          : AppTheme.textMuted,
+                          : AppTheme.mutedOf(context),
                     ),
                   ),
                 );
@@ -309,10 +318,10 @@ class _ChevronBox extends StatelessWidget {
       width: 40,
       height: 40,
       decoration: BoxDecoration(
-        color: AppTheme.chevronBg,
+        color: AppTheme.softOf(context),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Icon(icon, color: AppTheme.textDark, size: 26),
+      child: Icon(icon, color: AppTheme.textOf(context), size: 26),
     );
   }
 }
@@ -364,10 +373,10 @@ class _DayCell extends StatelessWidget {
               fontSize: 15,
               fontWeight: faded ? FontWeight.w500 : FontWeight.w700,
               color: selected
-                  ? AppTheme.card
+                  ? AppTheme.cardOf(context)
                   : faded
-                  ? AppTheme.dayDisabled
-                  : AppTheme.textDark,
+                  ? AppTheme.dayDisabledOf(context)
+                  : AppTheme.textOf(context),
             ),
           ),
         ),
@@ -403,7 +412,7 @@ class _Legend extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           label,
-          style: const TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
+          style: TextStyle(fontSize: 12.5, color: AppTheme.mutedOf(context)),
         ),
       ],
     );
@@ -415,7 +424,7 @@ class _Legend extends StatelessWidget {
       children: [
         item(AppTheme.dayComplete, 'All done'),
         item(AppTheme.dayPartial, 'Some done'),
-        item(AppTheme.dayMissed, 'None done'),
+        item(AppTheme.dayMissedOf(context), 'None done'),
       ],
     );
   }
@@ -452,7 +461,8 @@ class _DaySummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = _statusColor(status) ?? AppTheme.dayMissed;
+    final color =
+        _statusColor(context, status) ?? AppTheme.dayMissedOf(context);
     final title =
         '${_weekdays[date.weekday - 1]}, ${date.day} '
         '${_months[date.month - 1]} ${date.year}';
@@ -473,7 +483,7 @@ class _DaySummary extends StatelessWidget {
             width: 46,
             height: 46,
             decoration: BoxDecoration(
-              color: AppTheme.card,
+              color: AppTheme.cardOf(context),
               borderRadius: BorderRadius.circular(14),
             ),
             child: Icon(Icons.event_available_rounded, color: color),
@@ -485,18 +495,18 @@ class _DaySummary extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
-                    color: AppTheme.textDark,
+                    color: AppTheme.textOf(context),
                   ),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   subtitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13.5,
-                    color: AppTheme.textMuted,
+                    color: AppTheme.mutedOf(context),
                   ),
                 ),
               ],
@@ -514,16 +524,16 @@ class _DaySummary extends StatelessWidget {
                 children: [
                   Text(
                     '${progress.completed} / ${progress.total}',
-                    style: const TextStyle(
-                      color: AppTheme.card,
+                    style: TextStyle(
+                      color: AppTheme.cardOf(context),
                       fontWeight: FontWeight.w800,
                     ),
                   ),
                   if (status == DayStatus.complete) ...[
                     const SizedBox(width: 4),
-                    const Icon(
+                    Icon(
                       Icons.check_rounded,
-                      color: AppTheme.card,
+                      color: AppTheme.cardOf(context),
                       size: 18,
                     ),
                   ],
@@ -551,12 +561,12 @@ class _DayHabitTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: AppTheme.card,
+        color: AppTheme.cardOf(context),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppTheme.cardBorder),
-        boxShadow: const [
+        border: Border.all(color: AppTheme.borderOf(context)),
+        boxShadow: [
           BoxShadow(
-            color: AppTheme.shadow,
+            color: AppTheme.shadowOf(context),
             blurRadius: 14,
             offset: Offset(0, 6),
           ),
@@ -582,26 +592,26 @@ class _DayHabitTile extends StatelessWidget {
                   habit.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.textDark,
+                    color: AppTheme.textOf(context),
                   ),
                 ),
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.access_time_rounded,
                       size: 15,
-                      color: AppTheme.textMuted,
+                      color: AppTheme.mutedOf(context),
                     ),
                     const SizedBox(width: 4),
                     Text(
                       habit.reminderTime,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: AppTheme.textMuted,
+                        color: AppTheme.mutedOf(context),
                       ),
                     ),
                   ],
@@ -621,9 +631,9 @@ class _DayHabitTile extends StatelessWidget {
                 shape: BoxShape.circle,
                 color: AppTheme.dayComplete,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.check_rounded,
-                color: AppTheme.card,
+                color: AppTheme.cardOf(context),
                 size: 22,
               ),
             ),
@@ -646,7 +656,7 @@ class _EmptyMessage extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 15, color: AppTheme.textMuted),
+        style: TextStyle(fontSize: 15, color: AppTheme.mutedOf(context)),
       ),
     );
   }

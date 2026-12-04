@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'providers/habit_provider.dart';
+import 'providers/settings_provider.dart';
 import 'screens/login_screen.dart';
 import 'screens/main_screen.dart';
+import 'screens/splash_screen.dart';
 import 'services/auth_service.dart';
 import 'services/notification_service.dart';
 import 'utils/app_theme.dart';
@@ -19,8 +21,12 @@ Future<void> main() async {
   await Firebase.initializeApp();
   await NotificationService.instance.init(onTap: _openHome);
 
+  // Saved Settings options (dark mode, reminders, week start), read
+  // before the first screen so it already uses them.
+  final settings = await SettingsProvider.load();
+
   final auth = AuthService();
-  final habits = HabitProvider();
+  final habits = HabitProvider(remindersEnabled: settings.remindersEnabled);
 
   // Login, logout and "still logged in" on app start all arrive here.
   // HabitProvider then loads (or clears) that user's habits and reminders.
@@ -31,6 +37,7 @@ Future<void> main() async {
       providers: [
         Provider<AuthService>.value(value: auth),
         ChangeNotifierProvider<HabitProvider>.value(value: habits),
+        ChangeNotifierProvider<SettingsProvider>.value(value: settings),
       ],
       child: const MyApp(),
     ),
@@ -50,16 +57,26 @@ void _openHome() {
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.showSplash = true});
+
+  /// Tests turn the 2-second splash off to start at the AuthGate.
+  final bool showSplash;
 
   @override
   Widget build(BuildContext context) {
+    // Rebuilds with the other theme when Dark mode is switched.
+    final darkMode = context.select<SettingsProvider, bool>((s) => s.darkMode);
     return MaterialApp(
       navigatorKey: navigatorKey,
-      title: 'Daily Habit and Streak Tracker',
+      title: 'Habit Tracker',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: const AuthGate(),
+      darkTheme: AppTheme.dark,
+      themeMode: darkMode ? ThemeMode.dark : ThemeMode.light,
+      // Splash first; it then opens the AuthGate (Home or Login).
+      home: showSplash
+          ? const SplashScreen(next: AuthGate())
+          : const AuthGate(),
     );
   }
 }

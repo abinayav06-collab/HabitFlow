@@ -9,6 +9,7 @@ import 'package:intern/utils/app_theme.dart';
 import 'package:provider/provider.dart';
 
 import 'helpers/fake_auth.dart';
+import 'helpers/test_settings.dart';
 import 'helpers/fake_database.dart';
 
 /// Habit 1 belongs to user A, habit 2 to user B. Both were done today,
@@ -69,13 +70,15 @@ void main() {
       final auth = FakeAuthService(uid: uid);
       final habits = HabitProvider(db: twoUsersDb());
       auth.userIdChanges().listen(habits.setUser); // same as main.dart
+      final settings = await testSettings();
       await tester.pumpWidget(
         MultiProvider(
           providers: [
+            ChangeNotifierProvider.value(value: settings),
             Provider<AuthService>.value(value: auth),
             ChangeNotifierProvider.value(value: habits),
           ],
-          child: const MyApp(),
+          child: const MyApp(showSplash: false),
         ),
       );
       await settle(tester);
@@ -109,15 +112,18 @@ void main() {
     testWidgets('logout asks first, then shows Login', (tester) async {
       final auth = await pumpApp(tester, uid: 'A');
 
-      await tester.tap(find.byTooltip('Log out'));
+      // Log out lives in the Settings tab now.
+      await tester.tap(find.text('Settings'));
+      await settle(tester);
+      await tester.tap(find.text('Log out'));
       await settle(tester);
       expect(find.text('Log out?'), findsOneWidget);
       await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
       await settle(tester);
       expect(auth.signOutCalls, 0);
-      expect(find.text('A drinks water'), findsOneWidget);
+      expect(find.text('Log out?'), findsNothing); // still logged in
 
-      await tester.tap(find.byTooltip('Log out'));
+      await tester.tap(find.text('Log out'));
       await settle(tester);
       await tester.tap(find.widgetWithText(TextButton, 'Log out'));
       await settle(tester);

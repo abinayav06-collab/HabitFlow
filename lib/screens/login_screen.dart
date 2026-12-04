@@ -182,7 +182,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   _obscure
                       ? Icons.visibility_outlined
                       : Icons.visibility_off_outlined,
-                  color: AppTheme.textMuted,
+                  color: AppTheme.mutedOf(context),
                 ),
                 onPressed: () => setState(() => _obscure = !_obscure),
               ),
@@ -219,9 +219,9 @@ class _LoginScreenState extends State<LoginScreen> {
       alignment: WrapAlignment.center,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        const Text(
+        Text(
           "Don't have an account?",
-          style: TextStyle(color: AppTheme.textMuted, fontSize: 15),
+          style: TextStyle(color: AppTheme.mutedOf(context), fontSize: 15),
         ),
         TextButton(
           onPressed: _openSignUp,

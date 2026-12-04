@@ -183,7 +183,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardOf(context),
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
@@ -201,10 +201,10 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
             TextFormField(
               controller: _nameController,
               textCapitalization: TextCapitalization.sentences,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: AppTheme.textDark,
+                color: AppTheme.textOf(context),
               ),
               decoration: const InputDecoration(
                 labelText: 'Habit name',
@@ -248,7 +248,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
     final picked = _time != null;
     final errorColor = Theme.of(context).colorScheme.error;
     final tile = Material(
-      color: const Color(0xFFF5FBFA),
+      color: Theme.of(context).inputDecorationTheme.fillColor,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
@@ -260,7 +260,9 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
             border: Border.all(
               color: field.hasError
                   ? errorColor
-                  : (picked ? AppTheme.primary : const Color(0xFFCFE5E1)),
+                  : (picked
+                        ? AppTheme.primary
+                        : AppTheme.inputBorderOf(context)),
               width: picked || field.hasError ? 2 : 1,
             ),
           ),
@@ -285,7 +287,7 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: picked ? FontWeight.bold : FontWeight.w500,
-                    color: AppTheme.textDark,
+                    color: AppTheme.textOf(context),
                   ),
                 ),
               ),
@@ -795,10 +797,10 @@ class _SectionLabel extends StatelessWidget {
       padding: const EdgeInsets.only(left: 4, bottom: 12),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w700,
-          color: AppTheme.textDark,
+          color: AppTheme.textOf(context),
         ),
       ),
     );

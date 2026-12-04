@@ -187,12 +187,12 @@ class _SummaryCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
       decoration: BoxDecoration(
-        color: AppTheme.card,
+        color: AppTheme.cardOf(context),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppTheme.cardBorder),
-        boxShadow: const [
+        border: Border.all(color: AppTheme.borderOf(context)),
+        boxShadow: [
           BoxShadow(
-            color: AppTheme.shadow,
+            color: AppTheme.shadowOf(context),
             blurRadius: 14,
             offset: Offset(0, 6),
           ),
@@ -212,10 +212,10 @@ class _SummaryCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.w800,
-              color: AppTheme.textDark,
+              color: AppTheme.textOf(context),
             ),
           ),
           const SizedBox(height: 2),
@@ -224,7 +224,7 @@ class _SummaryCard extends StatelessWidget {
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
+            style: TextStyle(fontSize: 12.5, color: AppTheme.mutedOf(context)),
           ),
         ],
       ),
@@ -255,11 +255,11 @@ class _WeeklyChartCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 20, 16, 16),
       decoration: BoxDecoration(
-        color: AppTheme.card,
+        color: AppTheme.cardOf(context),
         borderRadius: BorderRadius.circular(28),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: AppTheme.shadow,
+            color: AppTheme.shadowOf(context),
             blurRadius: 24,
             offset: Offset(0, 10),
           ),
@@ -268,14 +268,14 @@ class _WeeklyChartCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(left: 8, bottom: 20),
             child: Text(
               'Last 7 days',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
-                color: AppTheme.textDark,
+                color: AppTheme.textOf(context),
               ),
             ),
           ),
@@ -293,7 +293,7 @@ class _WeeklyChartCard extends StatelessWidget {
                   drawVerticalLine: false,
                   horizontalInterval: 25,
                   getDrawingHorizontalLine: (_) =>
-                      const FlLine(color: AppTheme.cardBorder, strokeWidth: 1),
+                      FlLine(color: AppTheme.borderOf(context), strokeWidth: 1),
                 ),
                 titlesData: FlTitlesData(
                   topTitles: const AxisTitles(),
@@ -308,9 +308,9 @@ class _WeeklyChartCard extends StatelessWidget {
                         meta: meta,
                         child: Text(
                           '${value.toInt()}%',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
-                            color: AppTheme.textMuted,
+                            color: AppTheme.mutedOf(context),
                           ),
                         ),
                       ),
@@ -340,7 +340,7 @@ class _WeeklyChartCard extends StatelessWidget {
                                   : FontWeight.w600,
                               color: isToday
                                   ? AppTheme.primary
-                                  : AppTheme.textMuted,
+                                  : AppTheme.mutedOf(context),
                             ),
                           ),
                         );
@@ -364,7 +364,7 @@ class _WeeklyChartCard extends StatelessWidget {
                           backDrawRodData: BackgroundBarChartRodData(
                             show: true,
                             toY: 100,
-                            color: AppTheme.background,
+                            color: AppTheme.backgroundOf(context),
                           ),
                         ),
                       ],
@@ -397,7 +397,7 @@ class _ChartLegend extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           label,
-          style: const TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
+          style: TextStyle(fontSize: 12.5, color: AppTheme.mutedOf(context)),
         ),
       ],
     );
@@ -443,13 +443,13 @@ class _EmptyState extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          const Text(
+          Text(
             'No habits yet. Add one from the Home tab to see your progress.',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 16,
               height: 1.4,
-              color: AppTheme.textMuted,
+              color: AppTheme.mutedOf(context),
               fontWeight: FontWeight.w500,
             ),
           ),

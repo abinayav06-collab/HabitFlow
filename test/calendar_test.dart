@@ -9,6 +9,7 @@ import 'package:intern/widgets/habit_card.dart';
 import 'package:provider/provider.dart';
 
 import 'helpers/fake_auth.dart';
+import 'helpers/test_settings.dart';
 
 Future<void> settle(WidgetTester tester) async {
   for (var i = 0; i < 10; i++) {
@@ -31,15 +32,17 @@ void main() {
       // The app no longer adds demo habits, so add them here for the test.
       final provider = HabitProvider(userId: 'local_user');
       await DatabaseHelper.instance.seedDemoHabitsIfEmpty('local_user');
+      final settings = await testSettings();
       await tester.pumpWidget(
         MultiProvider(
           providers: [
+            ChangeNotifierProvider.value(value: settings),
             Provider<AuthService>.value(
               value: FakeAuthService(uid: 'local_user'),
             ),
             ChangeNotifierProvider.value(value: provider..loadHabits()),
           ],
-          child: const MyApp(),
+          child: const MyApp(showSplash: false),
         ),
       );
       await settle(tester);

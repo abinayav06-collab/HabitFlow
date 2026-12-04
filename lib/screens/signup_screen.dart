@@ -61,7 +61,7 @@ class _SignupScreenState extends State<SignupScreen> {
     tooltip: _obscure ? 'Show password' : 'Hide password',
     icon: Icon(
       _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-      color: AppTheme.textMuted,
+      color: AppTheme.mutedOf(context),
     ),
     onPressed: () => setState(() => _obscure = !_obscure),
   );
@@ -90,9 +90,12 @@ class _SignupScreenState extends State<SignupScreen> {
               alignment: WrapAlignment.center,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                const Text(
+                Text(
                   'Already have an account?',
-                  style: TextStyle(color: AppTheme.textMuted, fontSize: 15),
+                  style: TextStyle(
+                    color: AppTheme.mutedOf(context),
+                    fontSize: 15,
+                  ),
                 ),
                 TextButton(
                   onPressed: () => Navigator.maybePop(context),
