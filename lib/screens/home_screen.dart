@@ -178,7 +178,8 @@ class HomeScreen extends StatelessWidget {
                       completed: provider.isCompletedToday(habit.id),
                       streak: provider.getCurrentStreak(habit.id),
                       onToggle: () => _toggle(context, habit),
-                      onTap: () => _openEditHabit(context, habit),
+                      // Tapping anywhere on the card ticks it too.
+                      onTap: () => _toggle(context, habit),
                     );
                     return Dismissible(
                       key: ValueKey(habit.id),
@@ -275,56 +276,72 @@ class _Header extends StatelessWidget {
             SafeArea(
               bottom: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 20, 20, 64),
-                child: Row(
+                padding: const EdgeInsets.fromLTRB(24, 12, 12, 64),
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${_greeting(now)} 👋',
-                            style: const TextStyle(
+                    // Top row: streak badge on the left, buttons on the right.
+                    Row(
+                      children: [
+                        // Shrinks a little on narrow phones instead of
+                        // pushing the buttons off screen.
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: StreakBadge(days: streak),
+                          ),
+                        ),
+                        const Spacer(),
+                        // TEMP DEBUG (Phase 4): remove this button after
+                        // testing notifications.
+                        if (kDebugMode)
+                          IconButton(
+                            tooltip: 'Send a test notification',
+                            icon: const Icon(
+                              Icons.notifications_active_rounded,
                               color: Colors.white,
-                              fontSize: 28,
-                              fontWeight: FontWeight.w800,
                             ),
+                            onPressed: NotificationService
+                                .instance
+                                .showTestNotification,
                           ),
-                          const SizedBox(height: 6),
-                          Text(
-                            date,
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.85),
-                              fontSize: 15,
-                              fontWeight: FontWeight.w500,
-                            ),
+                        // TEMPORARY logout button (Phase 5B moves it to
+                        // Settings).
+                        IconButton(
+                          tooltip: 'Log out',
+                          icon: const Icon(
+                            Icons.logout_rounded,
+                            color: Colors.white,
                           ),
-                        ],
+                          onPressed: onLogout,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    // One line that shrinks to fit, so the greeting never
+                    // breaks in the middle of a word.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        '${_greeting(now)} 👋',
+                        maxLines: 1,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    StreakBadge(days: streak),
-                    // TEMP DEBUG (Phase 4): remove this button after
-                    // testing notifications.
-                    if (kDebugMode)
-                      IconButton(
-                        tooltip: 'Send a test notification',
-                        icon: const Icon(
-                          Icons.notifications_active_rounded,
-                          color: Colors.white,
-                        ),
-                        onPressed:
-                            NotificationService.instance.showTestNotification,
+                    const SizedBox(height: 6),
+                    Text(
+                      date,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
                       ),
-                    // TEMPORARY logout button (Phase 5B moves it to Settings).
-                    IconButton(
-                      tooltip: 'Log out',
-                      icon: const Icon(
-                        Icons.logout_rounded,
-                        color: Colors.white,
-                      ),
-                      onPressed: onLogout,
                     ),
                   ],
                 ),

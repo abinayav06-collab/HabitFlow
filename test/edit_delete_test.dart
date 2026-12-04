@@ -56,10 +56,25 @@ void main() {
     expect(db.habits.length, 2);
   });
 
-  testWidgets('tap a card to edit it; Update saves the change', (tester) async {
+  testWidgets('tapping a card ticks it (and does not open Edit)', (
+    tester,
+  ) async {
     final db = await pumpHome(tester);
 
-    await tester.tap(find.text('Read 10 pages'));
+    await tester.tap(find.text('Morning walk'));
+    await settle(tester);
+    expect(find.text('Edit Habit'), findsNothing);
+    expect(db.logs[daysAgoKey(0)], {3}); // ticked today
+
+    await tester.tap(find.text('Morning walk'));
+    await settle(tester);
+    expect(db.logs[daysAgoKey(0)], isEmpty); // tapped again: unticked
+  });
+
+  testWidgets('swipe right to edit; Update saves the change', (tester) async {
+    final db = await pumpHome(tester);
+
+    await tester.drag(find.text('Read 10 pages'), const Offset(500, 0));
     await settle(tester);
     expect(find.text('Edit Habit'), findsOneWidget);
     expect(find.text('Update'), findsOneWidget);

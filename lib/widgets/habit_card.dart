@@ -20,7 +20,7 @@ class HabitCard extends StatelessWidget {
   final bool completed; // ticked today? (card turns green)
   final VoidCallback onToggle; // tick button
   final int streak; // this habit's current streak in days
-  final VoidCallback? onTap; // tapping the card (opens Edit)
+  final VoidCallback? onTap; // tapping the card itself (ticks it on Home)
 
   @override
   Widget build(BuildContext context) {

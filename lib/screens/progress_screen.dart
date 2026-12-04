@@ -94,49 +94,51 @@ class _Header extends StatelessWidget {
         child: SafeArea(
           bottom: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 20, 20, 52),
-            child: Row(
+            padding: const EdgeInsets.fromLTRB(24, 16, 20, 52),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                // Streak badge on its own row, so the title has full width.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: StreakBadge(days: streak),
+                ),
+                const SizedBox(height: 14),
+                // Title and icon on one line that shrinks to fit.
+                const FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              'Your Progress',
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 26,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 8),
-                          Icon(
-                            Icons.insights_rounded,
-                            color: Colors.white,
-                            size: 26,
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 6),
                       Text(
-                        'How your week is going',
+                        'Your Progress',
+                        maxLines: 1,
                         style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
+                          color: Colors.white,
+                          fontSize: 26,
+                          fontWeight: FontWeight.w800,
                         ),
+                      ),
+                      SizedBox(width: 8),
+                      Icon(
+                        Icons.insights_rounded,
+                        color: Colors.white,
+                        size: 26,
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
-                StreakBadge(days: streak),
+                const SizedBox(height: 6),
+                const Text(
+                  'How your week is going',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
               ],
             ),
           ),

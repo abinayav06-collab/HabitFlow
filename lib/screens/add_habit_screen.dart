@@ -454,22 +454,35 @@ class _CollapsingHeaderDelegate extends SliverPersistentHeaderDelegate {
                       onPressed: () => Navigator.maybePop(context),
                     ),
                     const SizedBox(width: 4),
+                    // Title and badge share the bar; on narrow phones
+                    // both shrink to fit instead of being cut off.
                     Expanded(
-                      child: Text(
-                        title,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: lerpDouble(26, 21, t),
-                          fontWeight: FontWeight.w800,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: lerpDouble(26, 21, t),
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                     ),
+                    const SizedBox(width: 8),
                     // Selector listens in its own build; calling
                     // context.select here (during sliver layout) throws.
-                    Selector<HabitProvider, int>(
-                      selector: (_, p) => p.streak,
-                      builder: (_, days, _) => StreakBadge(days: days),
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Selector<HabitProvider, int>(
+                          selector: (_, p) => p.streak,
+                          builder: (_, days, _) => StreakBadge(days: days),
+                        ),
+                      ),
                     ),
                   ],
                 ),
